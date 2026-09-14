@@ -1,0 +1,34 @@
+name: GoodDollar Daily Claimer (Brother)
+
+on:
+  schedule:
+    - cron: '5 23 * * *'   # 23:05 UTC = 00:05 Lagos (UTC+1)
+  workflow_dispatch:
+
+jobs:
+  claim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run claimer
+        env:
+          WALLET_PRIVATE_KEY:  ${{ secrets.BROTHER_WALLET_PRIVATE_KEY }}
+          TELEGRAM_BOT_TOKEN:  ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID:    ${{ secrets.TELEGRAM_CHAT_ID }}
+          ENABLE_CELO:         "true"
+          ENABLE_FUSE:         "true"
+          ENABLE_XDC:          "true"
+          DRY_RUN:             "false"
+        run: node src/run.js
